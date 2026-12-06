@@ -739,7 +739,7 @@ const LINING_FEE = +SITE.liningFee || 0;
 const CART_KEY = 'hafsa_cart_v2';
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;',"'":'&#39;'}[c]));
 const money = n => '$' + (Math.round(n*100)/100).toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
 const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), SITE);
 const safeUrl = u => /^(https?:|mailto:|#)/i.test(u) ? u : '#';
@@ -747,7 +747,7 @@ const safeUrl = u => /^(https?:|mailto:|#)/i.test(u) ? u : '#';
 function fmt(t){
   let s = esc(t ?? '');
   s = s.replace(/\[PLACEHOLDER[^\]]*\]/g, m => `<span class="ph">${m}</span>`);
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { const u = safeUrl(url.replace(/&/g, '&')); const ext = /^https?:/i.test(u); return `<a href="${esc(u)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { const u = safeUrl(url.replace(new RegExp('&'+'amp;', 'g'), '&')); const ext = /^https?:/i.test(u); return `<a href="${esc(u)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`; });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
   return s.replace(/\n/g, '<br>');
 }
