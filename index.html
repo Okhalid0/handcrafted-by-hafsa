@@ -753,7 +753,7 @@ function fmt(t){
 }
 
 /* ---------- data normalisation ---------- */
-const CATS = (SITE.categories || []).filter(c => c && c.id);
+const CATS = (SITE.categories || []).filter(c => c && c.id && (SITE.products || []).some(p => p.cat === c.id));
 const BADGES = SITE.badges || [];
 const products = (SITE.products || []).map((p, i) => ({
   ...p, order: i, price: +p.price || 0,
@@ -790,7 +790,7 @@ function bindText(){
   });
   // about
   $('#aboutBody').innerHTML = ((SITE.about && SITE.about.paragraphs) || []).map(p => `<p>${fmt(p)}</p>`).join('');
-  $('#aboutChips').innerHTML = ((SITE.about && SITE.about.chips) || []).map(c => `<span class="chip">${esc(c)}</span>`).join('');
+  $('#aboutChips').innerHTML = ((SITE.about && SITE.about.chips) || []).filter(ch => !(SITE.categories || []).some(c => c && c.id && !CATS.some(x => x.id === c.id) && [c.label, c.short].filter(Boolean).some(l => String(ch).includes(l)))).map(c => `<span class="chip">${esc(c)}</span>`).join('');
   // faq
   $('#faqList').innerHTML = (SITE.faq || []).filter(f => f && f.q).map(f => `<details><summary>${esc(f.q)}</summary><div class="ans">${fmt(f.a)}</div></details>`).join('');
 }
